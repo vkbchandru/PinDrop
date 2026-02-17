@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PinDrop">
+<meta name="application-name" content="PinDrop">
+<meta name="theme-color" content="#0a0f1e">
+<meta name="description" content="Save places, navigate anywhere">
+<meta name="mobile-web-app-capable" content="yes">
+<title>PinDrop — Save Places</title>
+<link rel="manifest" href="data:application/manifest+json,{%22name%22:%22PinDrop%22,%22short_name%22:%22PinDrop%22,%22description%22:%22Save%20places%2C%20navigate%20anywhere%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22background_color%22:%22%230a0f1e%22,%22theme_color%22:%22%230a0f1e%22,%22orientation%22:%22portrait%22,%22icons%22:[{%22src%22:%22data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20192%20192'%3E%3Crect%20width%3D'192'%20height%3D'192'%20rx%3D'42'%20fill%3D'%230d1628'%2F%3E%3Ccircle%20cx%3D'96'%20cy%3D'82'%20r%3D'42'%20fill%3D'%233b82f6'%2F%3E%3Cpath%20d%3D'M96%20124%20L75%20100%20L117%20100%20Z'%20fill%3D'%238b5cf6'%2F%3E%3Ccircle%20cx%3D'96'%20cy%3D'82'%20r%3D'18'%20fill%3D'white'%2F%3E%3C%2Fsvg%3E%22,%22sizes%22:%22192x192%22,%22type%22:%22image/svg+xml%22,%22purpose%22:%22any%20maskable%22}]}">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' fill='%230d1628'/><circle cx='90' cy='78' r='40' fill='%233b82f6'/><path d='M90 118 L70 96 L110 96 Z' fill='%238b5cf6'/><circle cx='90' cy='78' r='17' fill='white'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0f1e;--surface:#111827;--surface2:#1a2235;--border:#1e2d45;--accent:#3b82f6;--accent2:#06b6d4;--accent3:#8b5cf6;--text:#f0f4ff;--text2:#8899bb;--text3:#4a5a78;--danger:#ef4444;--success:#10b981;--warn:#f59e0b;--radius:16px;--radius-sm:10px;--shadow:0 8px 32px rgba(0,0,0,0.4)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100dvh;overflow-x:hidden;font-size:15px}
+#app{display:flex;flex-direction:column;height:100dvh}
+header{padding:16px 20px 12px;background:linear-gradient(180deg,#0d1628 0%,transparent 100%);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;position:relative;z-index:10}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:-0.5px}
+header .tagline{font-size:12px;color:var(--text3);font-weight:300;margin-top:1px}
+header .header-info{flex:1}
+.count-badge{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:12px;color:var(--text2);font-family:'Syne',sans-serif;font-weight:600}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:90px}
+.screen{display:none}.screen.active{display:block}
+.search-wrap{padding:14px 16px;position:sticky;top:0;z-index:5;background:var(--bg)}
+.search-box{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;transition:border-color 0.2s}
+.search-box:focus-within{border-color:var(--accent)}
+.search-box svg{color:var(--text3);flex-shrink:0}
+.search-box input{flex:1;background:none;border:none;outline:none;color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px}
+.search-box input::placeholder{color:var(--text3)}
+.clear-btn{background:none;border:none;color:var(--text3);cursor:pointer;padding:2px;display:none}
+.clear-btn.show{display:block}
+.folder-chips-wrap{padding:0 16px 12px;display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.folder-chips-wrap::-webkit-scrollbar{display:none}
+.folder-chip{flex-shrink:0;display:flex;align-items:center;gap:6px;padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:var(--surface2);font-size:13px;color:var(--text2);cursor:pointer;transition:all 0.15s;white-space:nowrap}
+.folder-chip.active{background:rgba(59,130,246,0.15);border-color:var(--accent);color:var(--accent)}
+.chip-count{font-size:11px;color:var(--text3);font-family:'Syne',sans-serif;font-weight:700}
+.folder-chip.active .chip-count{color:var(--accent)}
+.list-header{padding:4px 16px 10px;display:flex;align-items:center;justify-content:space-between}
+.list-label{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;font-weight:500}
+.list-count{font-size:12px;color:var(--accent);font-family:'Syne',sans-serif;font-weight:700}
+.locations-list{padding:0 16px;display:flex;flex-direction:column;gap:12px}
+.loc-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;cursor:pointer;transition:transform 0.15s,border-color 0.2s,box-shadow 0.2s;position:relative;overflow:hidden}
+.loc-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--accent),var(--accent2));border-radius:3px 0 0 3px}
+.loc-card:active{transform:scale(0.98)}
+.loc-card:hover{border-color:var(--accent);box-shadow:0 4px 20px rgba(59,130,246,0.15)}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:6px}
+.card-title{font-family:'Syne',sans-serif;font-weight:700;font-size:16px;color:var(--text);line-height:1.3}
+.card-actions{display:flex;gap:6px;flex-shrink:0}
+.icon-btn{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background 0.2s,border-color 0.2s;color:var(--text2)}
+.icon-btn:hover{background:var(--border)}
+.icon-btn.danger:hover{background:rgba(239,68,68,0.15);border-color:var(--danger);color:var(--danger)}
+.icon-btn.maps{color:var(--accent2)}.icon-btn.share{color:var(--accent3)}
+.card-desc{font-size:13px;color:var(--text2);line-height:1.5;margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.meta-pill{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text3)}
+.meta-pill svg{width:12px;height:12px}
+.folder-tag{display:inline-flex;align-items:center;gap:4px;background:rgba(139,92,246,0.12);border:1px solid rgba(139,92,246,0.25);border-radius:20px;padding:2px 8px;font-size:11px;color:var(--accent3)}
+.card-photos{display:flex;gap:6px;margin-top:10px;overflow-x:auto;padding-bottom:2px}
+.photo-thumb{width:56px;height:56px;border-radius:8px;object-fit:cover;flex-shrink:0;border:1px solid var(--border)}
+.photo-count{width:56px;height:56px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--text3);flex-shrink:0;font-family:'Syne',sans-serif;font-weight:700}
+.folders-screen{padding:16px}
+.folders-grid{display:flex;flex-direction:column;gap:10px}
+.folder-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:border-color 0.2s,transform 0.15s}
+.folder-card:active{transform:scale(0.98)}
+.folder-card:hover{border-color:var(--accent3)}
+.folder-icon{width:48px;height:48px;border-radius:14px;background:rgba(139,92,246,0.12);border:1px solid rgba(139,92,246,0.25);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:22px}
+.folder-info{flex:1;min-width:0}
+.folder-name{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.folder-sub{font-size:12px;color:var(--text3);margin-top:2px}
+.folder-card-actions{display:flex;gap:6px}
+.new-folder-btn{display:flex;align-items:center;gap:10px;background:var(--surface2);border:1px dashed var(--border);border-radius:var(--radius);padding:16px;cursor:pointer;color:var(--text3);font-size:14px;transition:border-color 0.2s,color 0.2s;width:100%;font-family:'DM Sans',sans-serif}
+.new-folder-btn:hover{border-color:var(--accent3);color:var(--accent3)}
+.empty-state{padding:60px 30px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px}
+.empty-icon{width:80px;height:80px;border-radius:24px;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center}
+.empty-title{font-family:'Syne',sans-serif;font-weight:700;font-size:20px}
+.empty-sub{font-size:14px;color:var(--text3);line-height:1.6;max-width:260px}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);display:flex;align-items:center;padding:8px 20px 20px;gap:10px;z-index:20}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border-radius:var(--radius-sm);border:none;background:none;color:var(--text3);cursor:pointer;transition:color 0.2s,background 0.2s;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:500}
+.nav-btn.active{color:var(--accent);background:rgba(59,130,246,0.1)}
+.add-btn-wrap{flex-shrink:0}
+.add-btn{width:54px;height:54px;border-radius:16px;background:linear-gradient(135deg,var(--accent),var(--accent3));border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(59,130,246,0.4);transition:transform 0.15s,box-shadow 0.2s;color:white}
+.add-btn:active{transform:scale(0.92);box-shadow:0 2px 10px rgba(59,130,246,0.3)}
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,0.7);backdrop-filter:blur(4px);display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity 0.25s}
+.overlay.open{opacity:1;pointer-events:all}
+.sheet{width:100%;max-height:92dvh;background:var(--surface);border-radius:24px 24px 0 0;overflow:hidden;display:flex;flex-direction:column;transform:translateY(100%);transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1)}
+.overlay.open .sheet{transform:translateY(0)}
+.sheet-handle{width:36px;height:4px;border-radius:2px;background:var(--border);margin:12px auto 0;flex-shrink:0}
+.sheet-header{padding:16px 20px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);flex-shrink:0}
+.sheet-title{font-family:'Syne',sans-serif;font-weight:700;font-size:18px}
+.close-btn{width:32px;height:32px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2)}
+.sheet-body{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px}
+.field{display:flex;flex-direction:column;gap:8px}
+.field label{font-size:12px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:0.8px}
+.field input,.field textarea{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;outline:none;transition:border-color 0.2s;-webkit-appearance:none}
+.field input:focus,.field textarea:focus{border-color:var(--accent)}
+.field textarea{resize:none;height:90px;line-height:1.5}
+.field input::placeholder,.field textarea::placeholder{color:var(--text3)}
+.folder-select-wrap{display:flex;flex-direction:column;gap:8px}
+.folder-select-label{font-size:12px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:0.8px}
+.folder-select-list{display:flex;flex-wrap:wrap;gap:8px}
+.folder-sel-chip{padding:7px 14px;border-radius:20px;border:1px solid var(--border);background:var(--surface2);font-size:13px;color:var(--text2);cursor:pointer;transition:all 0.15s;font-family:'DM Sans',sans-serif}
+.folder-sel-chip.selected{background:rgba(139,92,246,0.15);border-color:var(--accent3);color:var(--accent3)}
+.folder-sel-chip.new-f{color:var(--accent3);border-style:dashed}
+.loc-status{display:flex;align-items:center;gap:12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px}
+.loc-status .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;background:var(--text3)}
+.loc-status.fetching .dot{background:var(--warn);animation:pulse 1s infinite}
+.loc-status.got .dot{background:var(--success)}
+.loc-status.error .dot{background:var(--danger)}
+.loc-text{font-size:13px;color:var(--text2);flex:1}
+.loc-coords{font-size:11px;color:var(--text3);font-family:'Syne',sans-serif;margin-top:2px}
+.loc-refetch{background:none;border:1px solid var(--border);border-radius:8px;padding:6px 12px;color:var(--accent);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.photo-section{display:flex;flex-direction:column;gap:10px}
+.photo-label{font-size:12px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:0.8px}
+.photo-add-btn{display:flex;align-items:center;gap:10px;background:var(--surface2);border:1px dashed var(--border);border-radius:var(--radius-sm);padding:14px;cursor:pointer;color:var(--text3);font-size:14px;transition:border-color 0.2s,color 0.2s}
+.photo-add-btn:hover{border-color:var(--accent);color:var(--accent)}
+.photo-preview-list{display:flex;gap:10px;flex-wrap:wrap}
+.preview-thumb{position:relative}
+.preview-thumb img{width:72px;height:72px;border-radius:10px;object-fit:cover;border:1px solid var(--border)}
+.remove-photo{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:var(--danger);border:2px solid var(--surface);display:flex;align-items:center;justify-content:center;cursor:pointer;color:white}
+.submit-btn{width:100%;padding:15px;background:linear-gradient(135deg,var(--accent),var(--accent3));border:none;border-radius:var(--radius);color:white;font-family:'Syne',sans-serif;font-weight:700;font-size:16px;cursor:pointer;transition:opacity 0.2s,transform 0.15s;box-shadow:0 4px 20px rgba(59,130,246,0.3)}
+.submit-btn:active{transform:scale(0.98);opacity:0.9}
+.detail-overlay{position:fixed;inset:0;z-index:60;background:var(--bg);transform:translateX(100%);transition:transform 0.3s ease;display:flex;flex-direction:column;overflow:hidden}
+.detail-overlay.open{transform:translateX(0)}
+.detail-header{padding:16px 16px 12px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border);flex-shrink:0}
+.back-btn{width:36px;height:36px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text)}
+.detail-title{font-family:'Syne',sans-serif;font-weight:700;font-size:18px;flex:1}
+.detail-body{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px}
+.detail-section{display:flex;flex-direction:column;gap:8px}
+.detail-section-label{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text3);font-weight:600}
+.detail-desc{font-size:15px;color:var(--text2);line-height:1.7}
+.detail-coords{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;font-family:'Syne',sans-serif;font-size:13px;color:var(--accent2)}
+.detail-folder-tag{display:inline-flex;align-items:center;gap:6px;background:rgba(139,92,246,0.12);border:1px solid rgba(139,92,246,0.3);border-radius:20px;padding:6px 14px;font-size:13px;color:var(--accent3);align-self:flex-start}
+.detail-photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.detail-photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid var(--border)}
+.detail-actions{display:flex;gap:10px;flex-shrink:0;padding:16px 20px 24px}
+.action-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:'Syne',sans-serif;font-weight:600;font-size:14px;cursor:pointer;transition:background 0.2s,border-color 0.2s}
+.action-btn.maps{border-color:rgba(6,182,212,0.4);color:var(--accent2);background:rgba(6,182,212,0.08)}
+.action-btn.share{border-color:rgba(139,92,246,0.4);color:var(--accent3);background:rgba(139,92,246,0.08)}
+.action-btn.del{border-color:rgba(239,68,68,0.3);color:var(--danger);background:rgba(239,68,68,0.06)}
+.folder-detail-overlay{position:fixed;inset:0;z-index:60;background:var(--bg);transform:translateX(100%);transition:transform 0.3s ease;display:flex;flex-direction:column;overflow:hidden}
+.folder-detail-overlay.open{transform:translateX(0)}
+.folder-detail-header{padding:16px 16px 12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);flex-shrink:0}
+.folder-detail-title{font-family:'Syne',sans-serif;font-weight:700;font-size:18px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.folder-detail-body{flex:1;overflow-y:auto;padding:0 0 20px}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--surface2);border:1px solid var(--border);border-radius:30px;padding:10px 20px;font-size:13px;color:var(--text);font-weight:500;z-index:100;opacity:0;transition:opacity 0.3s,transform 0.3s;white-space:nowrap;pointer-events:none;box-shadow:var(--shadow)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.confirm-overlay{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,0.7);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;pointer-events:none;transition:opacity 0.2s}
+.confirm-overlay.open{opacity:1;pointer-events:all}
+.confirm-box{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:24px;width:100%;max-width:320px;display:flex;flex-direction:column;gap:16px;transform:scale(0.9);transition:transform 0.2s}
+.confirm-overlay.open .confirm-box{transform:scale(1)}
+.confirm-title{font-family:'Syne',sans-serif;font-weight:700;font-size:18px}
+.confirm-sub{font-size:14px;color:var(--text2);line-height:1.5}
+.confirm-btns{display:flex;gap:10px}
+.confirm-cancel{flex:1;padding:12px;border-radius:var(--radius-sm);background:var(--surface2);border:1px solid var(--border);color:var(--text);font-family:'Syne',sans-serif;font-weight:600;font-size:14px;cursor:pointer}
+.confirm-delete{flex:1;padding:12px;border-radius:var(--radius-sm);background:var(--danger);border:none;color:white;font-family:'Syne',sans-serif;font-weight:600;font-size:14px;cursor:pointer}
+.about-screen{padding:30px 20px;display:flex;flex-direction:column;gap:20px}
+.about-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+.about-card h3{font-family:'Syne',sans-serif;font-weight:700;margin-bottom:10px}
+.about-card p,.about-card li{font-size:14px;color:var(--text2);line-height:1.7}
+.about-card ul{padding-left:20px}
+.about-badge{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,var(--accent),var(--accent3));color:white;padding:6px 14px;border-radius:20px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:8px}
+.no-results{padding:40px 20px;text-align:center;color:var(--text3);font-size:14px}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+.photo-viewer{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,0.95);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.2s}
+.photo-viewer.open{opacity:1;pointer-events:all}
+.photo-viewer img{max-width:100%;max-height:90dvh;object-fit:contain;border-radius:8px}
+.photo-viewer-close{position:absolute;top:20px;right:20px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.15);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:white}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="header-info">
+      <div class="logo">Pin<span>Drop</span></div>
+      <div class="tagline">Save places, navigate anywhere</div>
+    </div>
+    <div class="count-badge" id="totalCount">0 places</div>
+  </header>
+  <main>
+    <!-- HOME -->
+    <div class="screen active" id="homeScreen">
+      <div class="search-wrap">
+        <div class="search-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" id="searchInput" placeholder="Search by title, note or address…" autocomplete="off">
+          <button class="clear-btn" id="clearSearch" onclick="clearSearch()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="folder-chips-wrap" id="folderChips"></div>
+      <div class="list-header">
+        <div class="list-label" id="listLabel">Saved Places</div>
+        <div class="list-count" id="listCount"></div>
+      </div>
+      <div class="locations-list" id="locationsList"></div>
+    </div>
+    <!-- FOLDERS -->
+    <div class="screen" id="foldersScreen">
+      <div class="folders-screen">
+        <div class="folders-grid" id="foldersGrid"></div>
+      </div>
+    </div>
+    <!-- ABOUT -->
+    <div class="screen" id="aboutScreen">
+      <div class="about-screen">
+        <div class="about-card"><div class="about-badge">📍 PinDrop</div><p>Save any location instantly. Add photos, notes, and organise into folders.</p></div>
+        <div class="about-card"><h3>How to use</h3><ul>
+          <li>Tap <strong>+</strong> to save your current location</li>
+          <li>Add a title, address, and a note</li>
+          <li>Assign it to a folder to keep places organised</li>
+          <li>Search saved places by title, note, or address</li>
+          <li>Filter by folder using the chips on the home screen</li>
+          <li>Tap a place to open it in Maps, share, move or delete it</li>
+        </ul></div>
+        <div class="about-card"><h3>Install as App</h3><p><strong>iPhone:</strong> Tap Share → "Add to Home Screen"<br><br><strong>Android:</strong> Chrome menu → "Add to Home Screen"</p></div>
+        <div class="about-card"><h3>Privacy</h3><p>All data is stored locally on your device. Nothing sent to any server. Ever.</p></div>
+      </div>
+    </div>
+  </main>
+  <nav>
+    <button class="nav-btn active" id="navHome" onclick="showTab('home')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Places
+    </button>
+    <div class="add-btn-wrap">
+      <button class="add-btn" onclick="openAddSheet()">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+    </div>
+    <button class="nav-btn" id="navFolders" onclick="showTab('folders')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+      Folders
+    </button>
+  </nav>
+</div>
+
+<!-- ADD SHEET -->
+<div class="overlay" id="addOverlay" onclick="handleOverlayClick(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div class="sheet-title">Save Location</div>
+      <button class="close-btn" onclick="closeAddSheet()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="sheet-body">
+      <div class="field">
+        <label>Title *</label>
+        <input type="text" id="newTitle" placeholder="e.g. Favourite Café, Parking Spot…" maxlength="80">
+      </div>
+      <div class="field">
+        <label>Address</label>
+        <input type="text" id="newAddress" placeholder="e.g. 12 High Street, London…" maxlength="200">
+      </div>
+      <div class="field">
+        <label>Note</label>
+        <textarea id="newDesc" placeholder="Notes about this place…"></textarea>
+      </div>
+      <div class="folder-select-wrap">
+        <div class="folder-select-label">Folder (optional)</div>
+        <div class="folder-select-list" id="folderSelectList"></div>
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px;">Location</div>
+        <div class="loc-status fetching" id="locStatus">
+          <div class="dot"></div>
+          <div style="flex:1">
+            <div class="loc-text" id="locText">Getting your location…</div>
+            <div class="loc-coords" id="locCoords"></div>
+          </div>
+          <button class="loc-refetch" onclick="fetchLocation()" style="display:none" id="retryBtn">Retry</button>
+        </div>
+      </div>
+      <div class="photo-section">
+        <div class="photo-label">Photos (optional)</div>
+        <label class="photo-add-btn" for="photoInput">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          Tap to add photos
+        </label>
+        <input type="file" id="photoInput" accept="image/*" multiple capture style="display:none" onchange="handlePhotos(event)">
+        <div class="photo-preview-list" id="photoPreview"></div>
+      </div>
+      <button class="submit-btn" onclick="saveLocation()">Save This Place</button>
+    </div>
+  </div>
+</div>
+
+<!-- NEW/RENAME FOLDER SHEET -->
+<div class="overlay" id="folderOverlay" onclick="handleFolderOverlayClick(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div class="sheet-title" id="folderSheetTitle">New Folder</div>
+      <button class="close-btn" onclick="closeFolderSheet()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="sheet-body">
+      <div class="field">
+        <label>Folder Name *</label>
+        <input type="text" id="folderNameInput" placeholder="e.g. Restaurants, Road Trip, Work…" maxlength="40">
+      </div>
+      <div class="field">
+        <label>Icon (emoji)</label>
+        <input type="text" id="folderEmojiInput" placeholder="📁" maxlength="4">
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap" id="emojiPicker">
+        <span style="font-size:11px;color:var(--text3);width:100%;text-transform:uppercase;letter-spacing:0.8px">Quick pick</span>
+      </div>
+      <button class="submit-btn" id="folderSaveBtn" onclick="saveFolder()">Create Folder</button>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL VIEW -->
+<div class="detail-overlay" id="detailOverlay">
+  <div class="detail-header">
+    <button class="back-btn" onclick="closeDetail()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></button>
+    <div class="detail-title" id="detailTitle"></div>
+  </div>
+  <div class="detail-body" id="detailBody"></div>
+  <div class="detail-actions" style="flex-wrap:wrap;gap:8px">
+    <button class="action-btn maps" onclick="openMaps()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>Maps
+    </button>
+    <button class="action-btn share" onclick="shareLocation()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>Share
+    </button>
+    <button class="action-btn move" onclick="openMoveSheet()" style="border-color:rgba(6,182,212,0.3);color:var(--accent2);background:rgba(6,182,212,0.07)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><polyline points="12 12 15 15 12 18"/><line x1="8" y1="15" x2="15" y2="15"/></svg>Move
+    </button>
+    <button class="action-btn del" onclick="confirmDeleteLoc()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>Delete
+    </button>
+  </div>
+</div>
+
+<!-- FOLDER DETAIL -->
+<div class="folder-detail-overlay" id="folderDetailOverlay">
+  <div class="folder-detail-header">
+    <button class="back-btn" onclick="closeFolderDetail()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></button>
+    <div class="folder-detail-title" id="folderDetailTitle"></div>
+    <button class="icon-btn" onclick="openRenameFolderSheet(currentFolderDetailId)" title="Rename" style="margin-left:auto">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+    </button>
+    <button class="icon-btn danger" onclick="confirmFolderDelete(currentFolderDetailId)" title="Delete folder" style="margin-left:6px">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+    </button>
+  </div>
+  <div class="folder-detail-body">
+    <div style="padding:4px 16px 10px;display:flex;align-items:center;justify-content:space-between">
+      <div class="list-label" id="folderDetailLabel"></div>
+      <div class="list-count" id="folderDetailCount"></div>
+    </div>
+    <div class="locations-list" id="folderDetailList" style="padding:0 16px"></div>
+  </div>
+</div>
+
+<!-- MOVE TO FOLDER SHEET -->
+<div class="overlay" id="moveOverlay" onclick="handleMoveOverlayClick(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div class="sheet-title">Move to Folder</div>
+      <button class="close-btn" onclick="closeMoveSheet()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="sheet-body" id="moveFolderBody"></div>
+  </div>
+</div>
+
+<!-- CONFIRM -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-title" id="confirmTitle">Delete?</div>
+    <div class="confirm-sub" id="confirmSub"></div>
+    <div class="confirm-btns">
+      <button class="confirm-cancel" onclick="closeConfirm()">Cancel</button>
+      <button class="confirm-delete" onclick="doConfirm()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="photo-viewer" id="photoViewer" onclick="closePhotoViewer()">
+  <img id="photoViewerImg" src="" alt="">
+  <button class="photo-viewer-close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+</div>
+
+<script>
+const LOC_KEY='pindrop_v1', FOLDER_KEY='pindrop_folders_v1';
+function getLocations(){try{return JSON.parse(localStorage.getItem(LOC_KEY))||[];}catch{return[];}}
+function saveLocations(l){localStorage.setItem(LOC_KEY,JSON.stringify(l));}
+function getFolders(){try{return JSON.parse(localStorage.getItem(FOLDER_KEY))||[];}catch{return[];}}
+function saveFolders(f){localStorage.setItem(FOLDER_KEY,JSON.stringify(f));}
+
+let currentLat=null,currentLng=null,pendingPhotos=[],currentDetailId=null;
+let currentFolderDetailId=null,allLocations=[],allFolders=[];
+let activeFilterFolder=null,selectedFolderInForm=null,pendingConfirmAction=null,editingFolderId=null;
+
+const EMOJIS=['📁','📍','🍽️','🛒','🏥','🏨','⛽','🅿️','🌳','🏖️','🏔️','🎯','🏪','🏫','💼','🏠','🚗','✈️','🎉','❤️'];
+
+document.addEventListener('DOMContentLoaded',()=>{
+  allLocations=getLocations(); allFolders=getFolders();
+  renderAll(); buildEmojiPicker();
+  document.getElementById('searchInput').addEventListener('input',function(){
+    document.getElementById('clearSearch').classList.toggle('show',this.value.length>0);
+    renderList();
+  });
+  document.getElementById('folderNameInput').addEventListener('keydown',e=>{if(e.key==='Enter')saveFolder();});
+});
+
+function renderAll(){renderFolderChips();renderList();renderFoldersScreen();updateTotalCount();}
+function updateTotalCount(){const n=allLocations.length;document.getElementById('totalCount').textContent=n+' '+(n===1?'place':'places');}
+
+function showTab(tab){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const map={home:['homeScreen','navHome'],folders:['foldersScreen','navFolders'],about:['aboutScreen','navAbout']};
+  const[screen,btn]=map[tab]||map.home;
+  document.getElementById(screen).classList.add('active');
+  document.getElementById(btn).classList.add('active');
+  if(tab==='folders')renderFoldersScreen();
+}
+
+function renderFolderChips(){
+  const wrap=document.getElementById('folderChips');
+  if(allFolders.length===0){wrap.innerHTML='';return;}
+  let html=`<div class="folder-chip ${activeFilterFolder===null?'active':''}" onclick="setFolderFilter(null)">All <span class="chip-count">${allLocations.length}</span></div>`;
+  allFolders.forEach(f=>{
+    const count=allLocations.filter(l=>l.folderId===f.id).length;
+    html+=`<div class="folder-chip ${activeFilterFolder===f.id?'active':''}" onclick="setFolderFilter('${f.id}')">${f.emoji} ${escHtml(f.name)} <span class="chip-count">${count}</span></div>`;
+  });
+  const uncat=allLocations.filter(l=>!l.folderId).length;
+  if(uncat>0) html+=`<div class="folder-chip ${activeFilterFolder==='none'?'active':''}" onclick="setFolderFilter('none')">Unsorted <span class="chip-count">${uncat}</span></div>`;
+  wrap.innerHTML=html;
+}
+
+function setFolderFilter(fid){activeFilterFolder=fid;renderFolderChips();renderList();}
+
+function renderList(){
+  const q=(document.getElementById('searchInput').value||'').toLowerCase().trim();
+  let filtered=[...allLocations];
+  if(activeFilterFolder==='none') filtered=filtered.filter(l=>!l.folderId);
+  else if(activeFilterFolder) filtered=filtered.filter(l=>l.folderId===activeFilterFolder);
+  if(q) filtered=filtered.filter(l=>l.title.toLowerCase().includes(q)||(l.description||'').toLowerCase().includes(q)||(l.address||'').toLowerCase().includes(q));
+  filtered.sort((a,b)=>b.timestamp-a.timestamp);
+
+  const container=document.getElementById('locationsList');
+  const countEl=document.getElementById('listCount');
+  const labelEl=document.getElementById('listLabel');
+
+  if(activeFilterFolder&&activeFilterFolder!=='none'){
+    const f=allFolders.find(f=>f.id===activeFilterFolder);
+    labelEl.textContent=f?`${f.emoji} ${f.name}`:'Saved Places';
+  } else if(activeFilterFolder==='none'){labelEl.textContent='Unsorted Places';}
+  else{labelEl.textContent='Saved Places';}
+
+  countEl.textContent=filtered.length?`${filtered.length} found`:'';
+
+  if(allLocations.length===0){
+    container.innerHTML=`<div class="empty-state"><div class="empty-icon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div><div class="empty-title">No places yet</div><div class="empty-sub">Tap the + button to save your current location</div></div>`;
+    return;
+  }
+  if(filtered.length===0){container.innerHTML=`<div class="no-results">No places match your search or filter</div>`;return;}
+  container.innerHTML=filtered.map(loc=>renderCard(loc)).join('');
+}
+
+function renderCard(loc){
+  const photos=loc.photos||[];
+  const date=new Date(loc.timestamp).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+  const folder=allFolders.find(f=>f.id===loc.folderId);
+  const folderTag=folder?`<div class="folder-tag">${folder.emoji} ${escHtml(folder.name)}</div>`:'';
+  let photosHtml='';
+  if(photos.length>0){
+    const shown=photos.slice(0,3),extra=photos.length-3;
+    photosHtml=`<div class="card-photos">${shown.map(p=>`<img class="photo-thumb" src="${p.dataUrl}" alt="" loading="lazy">`).join('')}${extra>0?`<div class="photo-count">+${extra}</div>`:''}</div>`;
+  }
+  return `<div class="loc-card" onclick="openDetail('${loc.id}')">
+    <div class="card-top">
+      <div class="card-title">${escHtml(loc.title)}</div>
+      <div class="card-actions" onclick="event.stopPropagation()">
+        <button class="icon-btn maps" onclick="quickMaps('${loc.id}')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg></button>
+        <button class="icon-btn share" onclick="quickShare('${loc.id}')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>
+        <button class="icon-btn danger" onclick="quickDelete('${loc.id}')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
+      </div>
+    </div>
+    ${loc.description?`<div class="card-desc">${escHtml(loc.description)}</div>`:''}
+    ${loc.address&&!loc.description?`<div class="card-desc" style="-webkit-line-clamp:1">${escHtml(loc.address)}</div>`:''}
+    <div class="card-meta">
+      ${folderTag}
+      <div class="meta-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>${date}</div>
+      ${photos.length>0?`<div class="meta-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>${photos.length} photo${photos.length>1?'s':''}</div>`:''}
+    </div>
+    ${photosHtml}
+  </div>`;
+}
+
+function renderFoldersScreen(){
+  const grid=document.getElementById('foldersGrid');
+  let html='';
+  if(allFolders.length===0){
+    html=`<div class="empty-state" style="padding:40px 10px"><div class="empty-icon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="1.5"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div><div class="empty-title">No folders yet</div><div class="empty-sub">Create folders to group your saved places</div></div>`;
+  } else {
+    allFolders.forEach(f=>{
+      const count=allLocations.filter(l=>l.folderId===f.id).length;
+      html+=`<div class="folder-card" onclick="openFolderDetail('${f.id}')">
+        <div class="folder-icon">${f.emoji}</div>
+        <div class="folder-info"><div class="folder-name">${escHtml(f.name)}</div><div class="folder-sub">${count} place${count!==1?'s':''}</div></div>
+        <div class="folder-card-actions" onclick="event.stopPropagation()">
+          <button class="icon-btn" onclick="openRenameFolderSheet('${f.id}')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+          <button class="icon-btn danger" onclick="confirmFolderDelete('${f.id}')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
+        </div>
+      </div>`;
+    });
+  }
+  html+=`<button class="new-folder-btn" onclick="openNewFolderSheet()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>Create New Folder</button>`;
+  grid.innerHTML=html;
+}
+
+function openFolderDetail(folderId){
+  currentFolderDetailId=folderId;
+  const folder=allFolders.find(f=>f.id===folderId);
+  if(!folder)return;
+  document.getElementById('folderDetailTitle').textContent=`${folder.emoji} ${folder.name}`;
+  renderFolderDetailList(folderId);
+  document.getElementById('folderDetailOverlay').classList.add('open');
+}
+
+function renderFolderDetailList(folderId){
+  const folder=allFolders.find(f=>f.id===folderId);
+  const locs=allLocations.filter(l=>l.folderId===folderId).sort((a,b)=>b.timestamp-a.timestamp);
+  document.getElementById('folderDetailLabel').textContent=folder?`${folder.emoji} ${folder.name}`:'';
+  document.getElementById('folderDetailCount').textContent=locs.length?`${locs.length} place${locs.length!==1?'s':''}`:'';
+  const list=document.getElementById('folderDetailList');
+  if(locs.length===0){list.innerHTML=`<div class="empty-state" style="padding:40px 10px"><div class="empty-title" style="font-size:16px">Empty folder</div><div class="empty-sub">Save a location and assign it to this folder</div></div>`;}
+  else{list.innerHTML=locs.map(loc=>renderCard(loc)).join('');}
+}
+
+function closeFolderDetail(){document.getElementById('folderDetailOverlay').classList.remove('open');currentFolderDetailId=null;}
+
+function buildEmojiPicker(){
+  const picker=document.getElementById('emojiPicker');
+  EMOJIS.forEach(e=>{
+    const btn=document.createElement('button');
+    btn.textContent=e;
+    btn.style.cssText='background:var(--surface2);border:1px solid var(--border);border-radius:8px;width:36px;height:36px;font-size:18px;cursor:pointer;transition:background 0.15s';
+    btn.onclick=()=>{
+      document.getElementById('folderEmojiInput').value=e;
+      picker.querySelectorAll('button').forEach(b=>b.style.background='var(--surface2)');
+      btn.style.background='rgba(139,92,246,0.2)';
+    };
+    picker.appendChild(btn);
+  });
+}
+
+function openNewFolderSheet(){
+  editingFolderId=null;
+  document.getElementById('folderSheetTitle').textContent='New Folder';
+  document.getElementById('folderNameInput').value='';
+  document.getElementById('folderEmojiInput').value='';
+  document.getElementById('folderSaveBtn').textContent='Create Folder';
+  document.getElementById('emojiPicker').querySelectorAll('button').forEach(b=>b.style.background='var(--surface2)');
+  document.getElementById('folderOverlay').classList.add('open');
+  setTimeout(()=>document.getElementById('folderNameInput').focus(),350);
+}
+
+function openRenameFolderSheet(folderId){
+  const f=allFolders.find(f=>f.id===folderId);
+  if(!f)return;
+  editingFolderId=folderId;
+  document.getElementById('folderSheetTitle').textContent='Rename Folder';
+  document.getElementById('folderNameInput').value=f.name;
+  document.getElementById('folderEmojiInput').value=f.emoji;
+  document.getElementById('folderSaveBtn').textContent='Save Changes';
+  document.getElementById('folderOverlay').classList.add('open');
+  setTimeout(()=>document.getElementById('folderNameInput').focus(),350);
+}
+
+function closeFolderSheet(){document.getElementById('folderOverlay').classList.remove('open');editingFolderId=null;}
+function handleFolderOverlayClick(e){if(e.target===e.currentTarget)closeFolderSheet();}
+
+function saveFolder(){
+  const name=document.getElementById('folderNameInput').value.trim();
+  if(!name){showToast('Please enter a folder name');return;}
+  const emoji=document.getElementById('folderEmojiInput').value.trim()||'📁';
+  if(editingFolderId){
+    allFolders=allFolders.map(f=>f.id===editingFolderId?{...f,name,emoji}:f);
+    saveFolders(allFolders);closeFolderSheet();renderAll();
+    if(currentFolderDetailId===editingFolderId){
+      const f=allFolders.find(f=>f.id===editingFolderId);
+      document.getElementById('folderDetailTitle').textContent=`${f.emoji} ${f.name}`;
+    }
+    showToast('Folder updated');
+  } else {
+    const folder={id:'fld_'+Date.now(),name,emoji};
+    allFolders.push(folder);saveFolders(allFolders);closeFolderSheet();renderAll();
+    showToast('📁 Folder created!');
+    if(document.getElementById('addOverlay').classList.contains('open')){selectedFolderInForm=folder.id;renderFolderPicker();}
+  }
+}
+
+function confirmFolderDelete(folderId){
+  const f=allFolders.find(f=>f.id===folderId);
+  const count=allLocations.filter(l=>l.folderId===folderId).length;
+  document.getElementById('confirmTitle').textContent='Delete folder?';
+  document.getElementById('confirmSub').textContent=`"${f?.name}" will be deleted. ${count} place${count!==1?'s':''} will become unsorted.`;
+  pendingConfirmAction=()=>{
+    allLocations=allLocations.map(l=>l.folderId===folderId?{...l,folderId:null}:l);
+    allFolders=allFolders.filter(f=>f.id!==folderId);
+    saveLocations(allLocations);saveFolders(allFolders);
+    closeConfirm();closeFolderDetail();renderAll();showToast('Folder deleted');
+  };
+  document.getElementById('confirmOverlay').classList.add('open');
+}
+
+function openAddSheet(){
+  pendingPhotos=[];selectedFolderInForm=null;
+  document.getElementById('newTitle').value='';
+  document.getElementById('newAddress').value='';
+  document.getElementById('newDesc').value='';
+  document.getElementById('photoPreview').innerHTML='';
+  document.getElementById('photoInput').value='';
+  renderFolderPicker();
+  document.getElementById('addOverlay').classList.add('open');
+  fetchLocation();
+  setTimeout(()=>document.getElementById('newTitle').focus(),350);
+}
+function closeAddSheet(){document.getElementById('addOverlay').classList.remove('open');currentLat=null;currentLng=null;}
+function handleOverlayClick(e){if(e.target===e.currentTarget)closeAddSheet();}
+
+function renderFolderPicker(){
+  const list=document.getElementById('folderSelectList');
+  let html='';
+  allFolders.forEach(f=>{
+    const sel=selectedFolderInForm===f.id;
+    html+=`<div class="folder-sel-chip ${sel?'selected':''}" onclick="selectFolderInForm('${f.id}')">${f.emoji} ${escHtml(f.name)}</div>`;
+  });
+  html+=`<div class="folder-sel-chip new-f" onclick="openNewFolderSheet()">+ New folder</div>`;
+  list.innerHTML=html;
+}
+
+function selectFolderInForm(fid){selectedFolderInForm=selectedFolderInForm===fid?null:fid;renderFolderPicker();}
+
+function fetchLocation(){
+  const status=document.getElementById('locStatus'),locText=document.getElementById('locText'),locCoords=document.getElementById('locCoords'),retryBtn=document.getElementById('retryBtn');
+  status.className='loc-status fetching';locText.textContent='Getting your location…';locCoords.textContent='';retryBtn.style.display='none';currentLat=null;currentLng=null;
+  if(!navigator.geolocation){status.className='loc-status error';locText.textContent='Geolocation not supported';retryBtn.style.display='block';return;}
+  navigator.geolocation.getCurrentPosition(
+    pos=>{currentLat=pos.coords.latitude;currentLng=pos.coords.longitude;const acc=Math.round(pos.coords.accuracy);status.className='loc-status got';locText.textContent='Location captured ✓';locCoords.textContent=`${currentLat.toFixed(6)}, ${currentLng.toFixed(6)} · ±${acc}m`;retryBtn.style.display='block';retryBtn.textContent='Refresh';},
+    err=>{status.className='loc-status error';locText.textContent=err.code===1?'Location denied — enable in settings':'Could not get location';retryBtn.style.display='block';retryBtn.textContent='Retry';},
+    {enableHighAccuracy:true,timeout:10000,maximumAge:0}
+  );
+}
+
+function handlePhotos(e){
+  Array.from(e.target.files).slice(0,10-pendingPhotos.length).forEach(file=>{
+    const reader=new FileReader();
+    reader.onload=ev=>{pendingPhotos.push({dataUrl:ev.target.result,name:file.name});renderPhotoPreview();};
+    reader.readAsDataURL(file);
+  });
+}
+function renderPhotoPreview(){
+  document.getElementById('photoPreview').innerHTML=pendingPhotos.map((p,i)=>`<div class="preview-thumb"><img src="${p.dataUrl}" alt=""><div class="remove-photo" onclick="removePhoto(${i})"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 6 6 18M6 6l12 12"/></svg></div></div>`).join('');
+}
+function removePhoto(i){pendingPhotos.splice(i,1);renderPhotoPreview();}
+
+function saveLocation(){
+  const title=document.getElementById('newTitle').value.trim();
+  if(!title){showToast('Please enter a title');document.getElementById('newTitle').focus();return;}
+  if(!currentLat){showToast('Waiting for location…');return;}
+  const loc={id:'loc_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),title,address:document.getElementById('newAddress').value.trim(),description:document.getElementById('newDesc').value.trim(),lat:currentLat,lng:currentLng,timestamp:Date.now(),folderId:selectedFolderInForm||null,photos:[...pendingPhotos]};
+  allLocations.push(loc);saveLocations(allLocations);closeAddSheet();renderAll();showToast('📍 Place saved!');
+}
+
+function openDetail(id){
+  const loc=allLocations.find(l=>l.id===id);if(!loc)return;
+  currentDetailId=id;
+  document.getElementById('detailTitle').textContent=loc.title;
+  const date=new Date(loc.timestamp).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const time=new Date(loc.timestamp).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  const folder=allFolders.find(f=>f.id===loc.folderId);
+  const photos=loc.photos||[];
+  const photosHtml=photos.length>0?`<div class="detail-section"><div class="detail-section-label">Photos</div><div class="detail-photos">${photos.map(p=>`<img src="${p.dataUrl}" alt="" onclick="viewPhoto('${escAttr(p.dataUrl)}')" style="cursor:pointer">`).join('')}</div></div>`:'';
+  document.getElementById('detailBody').innerHTML=`
+    <div class="detail-section"><div class="detail-section-label">Saved on</div><div class="detail-desc" style="color:var(--text)">${date} at ${time}</div></div>
+    ${folder?`<div class="detail-section"><div class="detail-section-label">Folder</div><div class="detail-folder-tag">${folder.emoji} ${escHtml(folder.name)}</div></div>`:''}
+    ${loc.address?`<div class="detail-section"><div class="detail-section-label">Address</div><div class="detail-desc">${escHtml(loc.address)}</div></div>`:''}
+    ${loc.description?`<div class="detail-section"><div class="detail-section-label">Note</div><div class="detail-desc">${escHtml(loc.description)}</div></div>`:''}
+    <div class="detail-section"><div class="detail-section-label">Coordinates</div><div class="detail-coords"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>${loc.lat.toFixed(6)}, ${loc.lng.toFixed(6)}</div></div>
+    ${photosHtml}`;
+  document.getElementById('detailOverlay').classList.add('open');
+}
+function closeDetail(){document.getElementById('detailOverlay').classList.remove('open');currentDetailId=null;if(currentFolderDetailId)renderFolderDetailList(currentFolderDetailId);}
+
+function openMaps(){if(!currentDetailId)return;const loc=allLocations.find(l=>l.id===currentDetailId);if(loc)launchMaps(loc.lat,loc.lng,loc.title);}
+function quickMaps(id){const loc=allLocations.find(l=>l.id===id);if(loc)launchMaps(loc.lat,loc.lng,loc.title);}
+function launchMaps(lat,lng,label){
+  const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent),isAndroid=/Android/.test(navigator.userAgent);
+  let url;
+  if(isIOS)url=`maps://maps.apple.com/?q=${encodeURIComponent(label)}&ll=${lat},${lng}`;
+  else if(isAndroid)url=`geo:${lat},${lng}?q=${lat},${lng}(${encodeURIComponent(label)})`;
+  else url=`https://www.google.com/maps?q=${lat},${lng}`;
+  window.open(url,'_blank');
+}
+
+function shareLocation(){if(!currentDetailId)return;const loc=allLocations.find(l=>l.id===currentDetailId);if(loc)doShare(loc);}
+function quickShare(id){const loc=allLocations.find(l=>l.id===id);if(loc)doShare(loc);}
+function doShare(loc){
+  const mapsUrl=`https://www.google.com/maps?q=${loc.lat},${loc.lng}`;
+  const text=`📍 ${loc.title}${loc.description?'\n'+loc.description:''}\n\n${mapsUrl}`;
+  if(navigator.share)navigator.share({title:loc.title,text,url:mapsUrl}).catch(()=>fallbackShare(text));
+  else fallbackShare(text);
+}
+function fallbackShare(text){navigator.clipboard.writeText(text).then(()=>showToast('📋 Copied!')).catch(()=>showToast('Could not share'));}
+
+function confirmDeleteLoc(){
+  if(!currentDetailId)return;
+  const loc=allLocations.find(l=>l.id===currentDetailId);
+  document.getElementById('confirmTitle').textContent='Delete this place?';
+  document.getElementById('confirmSub').textContent=`"${loc?.title}" will be permanently deleted.`;
+  pendingConfirmAction=()=>{allLocations=allLocations.filter(l=>l.id!==currentDetailId);saveLocations(allLocations);closeConfirm();closeDetail();renderAll();showToast('Place deleted');};
+  document.getElementById('confirmOverlay').classList.add('open');
+}
+function quickDelete(id){
+  const loc=allLocations.find(l=>l.id===id);
+  document.getElementById('confirmTitle').textContent='Delete this place?';
+  document.getElementById('confirmSub').textContent=`"${loc?.title}" will be permanently deleted.`;
+  pendingConfirmAction=()=>{allLocations=allLocations.filter(l=>l.id!==id);saveLocations(allLocations);closeConfirm();renderAll();if(currentFolderDetailId)renderFolderDetailList(currentFolderDetailId);showToast('Place deleted');};
+  document.getElementById('confirmOverlay').classList.add('open');
+}
+function closeConfirm(){document.getElementById('confirmOverlay').classList.remove('open');pendingConfirmAction=null;}
+function doConfirm(){if(pendingConfirmAction)pendingConfirmAction();}
+
+function clearSearch(){document.getElementById('searchInput').value='';document.getElementById('clearSearch').classList.remove('show');renderList();}
+
+function openMoveSheet(){
+  if(!currentDetailId)return;
+  const loc=allLocations.find(l=>l.id===currentDetailId);
+  if(!loc)return;
+  const body=document.getElementById('moveFolderBody');
+  let html='';
+  // "No folder / Unsorted" option
+  const isUnsorted=!loc.folderId;
+  html+=`<div class="folder-sel-chip ${isUnsorted?'selected':''}" onclick="moveLocToFolder(null)" style="display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:12px;font-size:14px;margin-bottom:4px">
+    <span style="font-size:20px">📂</span>
+    <div style="flex:1"><div style="font-weight:600;color:${isUnsorted?'var(--accent3)':'var(--text)'}">No Folder (Unsorted)</div>${isUnsorted?'<div style="font-size:12px;color:var(--accent3)">Current location</div>':''}</div>
+    ${isUnsorted?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>':''}
+  </div>`;
+  allFolders.forEach(f=>{
+    const isCurrent=loc.folderId===f.id;
+    html+=`<div class="folder-sel-chip ${isCurrent?'selected':''}" onclick="moveLocToFolder('${f.id}')" style="display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:12px;font-size:14px;margin-bottom:4px">
+      <span style="font-size:20px">${f.emoji}</span>
+      <div style="flex:1"><div style="font-weight:600;color:${isCurrent?'var(--accent3)':'var(--text)'}">${escHtml(f.name)}</div>${isCurrent?'<div style="font-size:12px;color:var(--accent3)">Current location</div>':''}</div>
+      ${isCurrent?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>':''}
+    </div>`;
+  });
+  if(allFolders.length===0){
+    html=`<div style="text-align:center;padding:20px;color:var(--text3);font-size:14px">No folders yet. Create one first from the Folders tab.</div>`;
+  }
+  body.innerHTML=html;
+  document.getElementById('moveOverlay').classList.add('open');
+}
+
+function closeMoveSheet(){document.getElementById('moveOverlay').classList.remove('open');}
+function handleMoveOverlayClick(e){if(e.target===e.currentTarget)closeMoveSheet();}
+
+function moveLocToFolder(folderId){
+  if(!currentDetailId)return;
+  allLocations=allLocations.map(l=>l.id===currentDetailId?{...l,folderId:folderId||null}:l);
+  saveLocations(allLocations);
+  closeMoveSheet();
+  // Refresh detail view
+  openDetail(currentDetailId);
+  renderAll();
+  if(currentFolderDetailId)renderFolderDetailList(currentFolderDetailId);
+  const folder=allFolders.find(f=>f.id===folderId);
+  showToast(folder?`Moved to ${folder.emoji} ${folder.name}`:'Moved to Unsorted');
+}
+
+
+function viewPhoto(src){document.getElementById('photoViewerImg').src=src;document.getElementById('photoViewer').classList.add('open');}
+function closePhotoViewer(){document.getElementById('photoViewer').classList.remove('open');}
+
+let toastTimer;
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2500);}
+
+function escHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function escAttr(s){return String(s).replace(/'/g,"\\'");}
+</script>
+</body>
+</html>
